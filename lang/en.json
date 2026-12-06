@@ -1,0 +1,33 @@
+{
+"name": "English", "language": "Language", "soundOn": "Sound: on", "soundOff": "Sound: off",
+"title": "Marvel Remix: The Cosmos - Scoring",
+"reset": "Reset", "undo": "Undo", "total": "Total",
+"hand": "Your hand", "empty": "Tap cards below to add them to your hand.",
+"invalid": "Needs at least one Hero/Ally AND one Villain - score is 0 (raw: {n}).",
+"win": "Infinity Gauntlet + 6 Stones: you win!",
+"base": "Base", "blanked": "Blanked - scores 0", "transformed": "Transformed",
+"galactus": "Galactus in play",
+"galTags": "Different tags on Heroes/Allies/Equipment: {n}. Galactus: fewer than 7 = -30; most of all players = +15 (compare with the others by hand).",
+"target": "Target card", "tag": "Tag", "none": "- choose -", "remove": "Remove",
+"magic": "Magic counts as", "via": "Magic",
+"search": "Search cards by name, tag or text...", "noMatch": "No card found.",
+"pad": "Notepad - players' scores", "padAdd": "+ My score", "padClear": "Clear notes", "padMe": "Player",
+"warn": {
+  "adj": "Moondragon: only your own hand is counted. Add neighbours' Intel/Guardian by hand.",
+  "mind-stone": "Mind Stone: add the chosen opponent card by hand.",
+  "pick": "{name}: choose a target card (and tag).",
+  "magic": "{name}: choose what its Magic tag counts as (Magic = any tag)."
+},
+"types": {"HERO":"Heroes","ALLY":"Allies","VILLAIN":"Villains","EQUIPMENT":"Equipment","CONDITION":"Conditions","LOCATION":"Locations","MANEUVER":"Maneuvers"},
+"tags": {"guardian":"Guardian","range":"Range","kree":"Kree","strength":"Strength","agility":"Agility","intel":"Intel","flight":"Flight","f4":"Fantastic Four","space":"Space","gamma":"Gamma","tech":"Tech","asgard":"Asgard","worthy":"Worthy","magic":"Magic","symbiote":"Symbiote","mutant":"Mutant","time":"Time","wakanda":"Wakanda","cosmic":"Cosmic","stone":"Stone","urban":"Urban","boss":"Boss"},
+"part": {
+  "each": "{n} x {count} [{tag}]",
+  "with": "condition {n}",
+  "pair": "{n} x {count} pairs [{a}]+[{b}]",
+  "eachT": "{n} x {count} {type}",
+  "zero": "{n} x {count} cards with 0 base",
+  "pen": "penalty {n}",
+  "sp": "special ({s}) {count}/{of}"
+},
+"footer": "Fan-made scoring helper, no affiliation with the publisher. Marvel and Marvel Remix are trademarks of their owners."
+}

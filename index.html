@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d1a">
+<title>Marvel Remix: The Cosmos - Scoring</title>
+<link rel="stylesheet" href="css/style.css?v=0.5.4">
+</head>
+<body>
+<header>
+  <div class="tot"><div id="ttl"></div><span id="total">0</span><small id="status"></small></div>
+  <div class="btns">
+    <button id="gal" data-act="gal" class="chip"></button>
+    <button id="undo" data-act="undo" class="chip" hidden></button>
+    <button id="reset" data-act="reset" class="chip">&#8635;</button>
+  </div>
+</header>
+<main>
+  <div id="bar"><select id="lang" hidden></select><button id="snd" data-act="snd" class="chip"></button></div>
+  <h2 id="hh"></h2>
+  <div id="notes"></div>
+  <div id="hand"></div>
+  <details id="padbox">
+    <summary id="padh"></summary>
+    <textarea id="pad" rows="6" autocomplete="off" spellcheck="false"></textarea>
+    <div class="padb"><button id="padadd" class="chip"></button><button id="padclr" class="chip"></button></div>
+  </details>
+  <input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <nav id="tabs"></nav>
+  <div id="list"></div>
+</main>
+<footer id="foot"></footer>
+<script src="js/data.js?v=0.5.4"></script>
+<script src="js/engine.js?v=0.5.4"></script>
+<script src="js/ui.js?v=0.5.4"></script>
+</body>
+</html>
