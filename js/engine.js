@@ -247,8 +247,10 @@
         if (!t || (sp.types && sp.types.indexOf(t.d.type) < 0) || (sp.tag && !c.pick.tag)) ctx.warn.push({ k: 'pick', id: c.id });
       }
     });
-    return { total: (hero && vil) ? sum : 0, rawTotal: sum, valid: hero && vil, rows: rows, magic: slots,
-             galactusTags: Object.keys(gt).length,
+    // Galactus card text: fewer than 7 different tags (HERO/ALLY/EQUIPMENT) = -30 for you; if you have the most = +15 (state.galWin = player says they win it).
+    var gTags = Object.keys(gt).length, galAdj = state.galactus ? (gTags < 7 ? -30 : 0) + (state.galWin ? 15 : 0) : 0;
+    return { total: (hero && vil) ? sum + galAdj : 0, rawTotal: sum, valid: hero && vil, rows: rows, magic: slots,
+             galactusTags: gTags, galAdj: galAdj,
              win: lv.some(function (c) { return c.id === 'infinity-gauntlet'; }) && stones >= 6,
              warnings: ctx.warn };
   }

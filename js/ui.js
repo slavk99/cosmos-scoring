@@ -17,7 +17,7 @@
   }
   var TYPES = ['HERO', 'ALLY', 'VILLAIN', 'EQUIPMENT', 'CONDITION', 'LOCATION', 'MANEUVER'];
   var PICK = E.PICKS; // from engine.js: {tag:1} = also choose a tag, {self:1} = may pick itself, {types} = allowed targets
-  var st = { hand: [], tab: 'HERO', open: null, gal: false, q: '', pad: '', lang: 'en', snd: false }, undo = null;
+  var st = { hand: [], tab: 'HERO', open: null, gal: false, gw: false, sort: 'alpha', q: '', pad: '', lang: 'en', snd: false }, undo = null;
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -39,12 +39,13 @@
     try {
       var s = JSON.parse(localStorage.getItem(KEY));
       if (s && s.hand) st.hand = s.hand.filter(function (h) { return db.cards[h.id]; });
-      st.gal = !!(s && s.gal);
+      st.gal = !!(s && s.gal); st.gw = !!(s && s.gw); st.sort = (s && s.sort === 'base') ? 'base' : 'alpha';
       st.pad = (s && typeof s.pad === 'string') ? s.pad : '';
       st.snd = !!(s && s.snd); st.lang = (s && s.lang) || 'en';
     } catch (e) {}
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ hand: st.hand, gal: st.gal, pad: st.pad, snd: st.snd, lang: st.lang })); } catch (e) {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ hand: st.hand, gal: st.gal, gw: st.gw, sort: st.sort, pad: st.pad, snd: st.snd, lang: st.lang })); } catch (e) {} }
+  function ev() { return E.evaluate(db, { hand: st.hand, galactus: st.gal, galWin: st.gal && st.gw }); }
   function idx(id) { for (var i = 0; i < st.hand.length; i++) if (st.hand[i].id === id) return i; return -1; }
 
   function srcTxt(a) { // 'Human Torch, Groot x2, Research Lab (Magic)': which cards give the count (x2 = card has 2 such icons)
@@ -115,16 +116,18 @@
   }
 
   function render() {
-    var r = E.evaluate(db, { hand: st.hand, galactus: st.gal });
+    var r = ev();
     mgSlots = {}; (r.magic || []).forEach(function (s) { (mgSlots[s.uid] = mgSlots[s.uid] || []).push(s); });
     $('total').textContent = r.total; $('ttl').textContent = L.title.replace(/\s*-\s*Scoring$/, '');
     $('status').textContent = (!st.hand.length) ? '' : (r.valid ? '' : fill(L.invalid, { n: r.rawTotal }));
     $('hh').textContent = L.hand + ' (' + st.hand.length + ')';
     $('gal').textContent = L.galactus; $('gal').className = 'chip' + (st.gal ? ' on' : '');
+    $('galwin').textContent = L.galWin || 'Galactus win?'; $('galwin').hidden = !st.gal; $('galwin').className = 'chip' + (st.gw ? ' on' : '');
+    $('sort').textContent = st.sort === 'base' ? (L.sortBase || 'Sort: base value') : (L.sortAlpha || 'Sort: A-Z');
     $('undo').textContent = L.undo; $('undo').hidden = !undo;
     var n = '', seen = {};
     if (r.win) n += '<div class="note win">' + esc(L.win) + '</div>';
-    if (st.gal) n += '<div class="note">' + esc(fill(L.galTags, { n: r.galactusTags })) + '</div>';
+    if (st.gal) n += '<div class="note">' + esc(fill(L.galTags, { n: r.galactusTags })) + ' ' + esc(fill(L.galAdj || 'Galactus adjustment in your total: {n}.', { n: sg(r.galAdj) })) + '</div>';
     (r.warnings || []).forEach(function (w) {
       var key = w.k + w.id; if (seen[key]) return; seen[key] = 1;
       n += '<div class="note">' + esc(fill((L.warn && L.warn[w.k]) || ('{name}: ' + w.k), { name: db.cards[w.id].name })) + '</div>';
@@ -137,6 +140,7 @@
     }).join('');
     var list = '', q = st.q.trim().toLowerCase(), found = 0;
     $('tabs').hidden = !!q;
+    var shown = [];
     D.lists.forEach(function (l) {
       l.cards.forEach(function (c) {
         if (c.id === 'galactus') return;
@@ -144,11 +148,18 @@
           var hay = [c.name, c.text || '', (c.tags || []).map(tagL).join(' '), L.types[c.type] || c.type].join(' ').toLowerCase();
           if (hay.indexOf(q) < 0) return;
         } else if (c.type !== st.tab) return;
+        shown.push(c);
+      });
+    });
+    shown.sort(function (a, b) { // A-Z (default) or base value high to low, ties A-Z
+      var d = st.sort === 'base' ? (b.base || 0) - (a.base || 0) : 0;
+      return d || a.name.localeCompare(b.name);
+    });
+    shown.forEach(function (c) {
         found++;
         var tg = tagsHtml(c.tags || []);
         list += '<button class="pick t-' + c.type + (idx(c.id) >= 0 ? ' in' : '') + '" data-act="add" data-id="' + c.id + '"><b class="bv">' + sg(c.base) +
           '</b><span class="pn">' + esc(c.name) + (q ? '<small>' + esc(L.types[c.type] || c.type) + '</small>' : '') + tg + '</span><i class="ck">&#10003;</i></button>';
-      });
     });
     if (q && !found) list = '<p class="note">' + esc(L.noMatch) + '</p>';
     $('list').innerHTML = list;
@@ -171,9 +182,11 @@
     else if (a === 'open') st.open = (st.open === id) ? null : id;
     else if (a === 'tab') st.tab = id;
     else if (a === 'gal') st.gal = !st.gal;
+    else if (a === 'galwin') st.gw = !st.gw;
+    else if (a === 'sort') st.sort = st.sort === 'base' ? 'alpha' : 'base';
     else if (a === 'snd') { st.snd = !st.snd; beep(660); }
-    else if (a === 'reset') { if (st.hand.length) undo = { hand: st.hand, gal: st.gal }; st.hand = []; st.gal = false; st.open = null; beep(220); }
-    else if (a === 'undo' && undo) { st.hand = undo.hand; st.gal = undo.gal; undo = null; }
+    else if (a === 'reset') { if (st.hand.length) undo = { hand: st.hand, gal: st.gal, gw: st.gw }; st.hand = []; st.gal = false; st.gw = false; st.open = null; beep(220); }
+    else if (a === 'undo' && undo) { st.hand = undo.hand; st.gal = undo.gal; st.gw = undo.gw; undo = null; }
     render();
   });
   document.addEventListener('change', function (e) {
@@ -192,7 +205,7 @@
   $('q').addEventListener('input', function () { st.q = this.value; render(); });
   $('pad').addEventListener('input', function () { st.pad = this.value; save(); });
   $('padadd').addEventListener('click', function () {
-    var t = E.evaluate(db, { hand: st.hand, galactus: st.gal }).total, p = $('pad');
+    var t = ev().total, p = $('pad');
     var n = st.pad.split('\n').filter(function (x) { return x.trim(); }).length + 1;
     p.value = st.pad = st.pad + (st.pad && !/\n$/.test(st.pad) ? '\n' : '') + L.padMe + ' ' + n + ': ' + t + '\n';
     p.focus(); save();

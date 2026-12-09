@@ -1,5 +1,7 @@
 :root{--bg:#0b0d1a;--card:#1a1f38;--hi:#283056;--line:#333b66;--tx:#f1f2f9;--mut:#9aa3c4;--acc:#f5c542;--acc2:#b8861f;--bad:#ff6b6b;--ok:#5ad19a;--tc:#9aa3c4}
-.t-HERO{--tc:#4c8dff}.t-ALLY{--tc:#2fbf71}.t-VILLAIN{--tc:#ee4b4b}.t-EQUIPMENT{--tc:#e89a1c}.t-CONDITION{--tc:#a45be8}.t-LOCATION{--tc:#17b3a3}.t-MANEUVER{--tc:#e8509a}
+.t-HERO{--tc:#4c8dff}.t-ALLY{--tc:#a45be8}.t-VILLAIN{--tc:#ee4b4b}.t-EQUIPMENT{--tc:#8c93a6}.t-CONDITION{--tc:#2fbf71}.t-LOCATION{--tc:#f2d12e}.t-MANEUVER{--tc:#f06ab0}
+.t-LOCATION .bv,nav .chip.on.t-LOCATION{color:#1a1405;text-shadow:none}
+#sort{min-height:36px;font-size:13px;padding:2px 14px;margin:6px 0 0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;color:var(--tx);font:16px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:env(safe-area-inset-bottom);min-height:100vh;
  background:radial-gradient(ellipse at 50% -10%,#273063 0,#121631 45%,#0b0d1a 80%) fixed,#0b0d1a}
@@ -12,7 +14,7 @@ header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-betwee
 .tot small{display:block;color:var(--bad);font-size:12px;max-width:46vw}
 .btns{display:flex;gap:6px;flex:0 1 auto;justify-content:flex-end;align-items:center}
 .chip{min-height:42px;min-width:42px;padding:4px 12px;border:1px solid var(--line);border-radius:21px;background:var(--card);color:var(--tx);font-size:14px;line-height:1.15;cursor:pointer}
-#gal{max-width:128px;padding:4px 10px;font-size:13px}
+#gal,#galwin{max-width:128px;padding:4px 10px;font-size:13px}
 .chip.on{background:linear-gradient(#ffd75e,#e3a91c);color:#1a1405;border-color:var(--acc);font-weight:700}
 #reset{font-size:22px;padding:0 12px}
 main{padding:4px 12px 8px;max-width:720px;margin:auto}
@@ -66,7 +68,7 @@ footer{padding:16px 12px 24px;color:var(--mut);font-size:12px;text-align:center}
 .src{color:var(--mut);font-size:.92em}
 @media (max-width:400px){
 .tot span{font-size:36px}
-#gal{max-width:104px;font-size:12px}
+#gal,#galwin{max-width:104px;font-size:12px}
 .chip{padding:4px 10px}
 .head{font-size:16px;padding:6px 10px}
 .x{flex-basis:46px}
