@@ -19,7 +19,6 @@
 {"id":"doctor-strange","name":"Doctor Strange","type":"HERO","base":1,"tags":["magic","flight"],"text":"({magic} may count as any other tag.)"},
 {"id":"the-thing","name":"The Thing","type":"HERO","base":4,"tags":["f4","strength","strength"],"text":""},
 {"id":"carol-danvers","name":"Carol Danvers","type":"HERO","base":2,"tags":["flight"],"text":"Transform with {cosmic} or {kree}.","flip":{"name":"Captain Marvel","type":"HERO","base":8,"tags":["range","flight","strength","kree","space"],"text":""}},
-{"id":"venom-space-knight","name":"Venom, Space Knight","type":"HERO","base":13,"tags":["symbiote","strength"],"text":"Copy a tag on one ALLY. Transform with one or more ALLY.","flip":{"name":"Venom","type":"VILLAIN","base":8,"tags":["symbiote","strength"],"text":""}},
 {"id":"nebula","name":"Nebula","type":"VILLAIN","base":9,"tags":[],"text":"","flip":{"name":"Nebula, Guardian","type":"HERO","base":14,"tags":["strength","tech","guardian"],"text":"Transform with {guardian} or 2 or more {intel}."}},
 {"id":"magus","name":"Magus","type":"VILLAIN","base":7,"tags":["time"],"text":"Transform with another {time}.","flip":{"name":"Adam Warlock","type":"HERO","base":11,"tags":["flight","strength","space"],"text":"All {stone} cards count as 0 for you, instead of their printed value."}},
 {"id":"cosmo","name":"Cosmo","type":"ALLY","base":5,"tags":["guardian","intel","range"],"text":"+5 with another {guardian}."},

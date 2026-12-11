@@ -3,6 +3,7 @@
   'use strict';
   var D = window.GAME_DATA, E = window.ScoreEngine;
   if (!D) { document.body.innerHTML = '<p style="padding:20px;color:#fff">js/data.js missing. Double-click check.bat once (it builds it), then reload.</p>'; return; }
+  var VER = '0.6.4'; // keep equal to VERSION.txt (effect-doctor checks/fixes this); shown in the footer
   var EN = D.lang.en, L = EN, db = E.mkDb(D.lists, D.fx), KEY = 'remix-cosmos-v1', ac = null;
   function merge(a, b) { var o = {}, k; for (k in a) o[k] = a[k]; for (k in b) o[k] = (a[k] && typeof a[k] === 'object' && b[k] && typeof b[k] === 'object') ? merge(a[k], b[k]) : b[k]; return o; }
   function setLang(c) { if (!D.lang[c]) c = 'en'; st.lang = c; L = c === 'en' ? EN : merge(EN, D.lang[c]); document.documentElement.lang = c; }
@@ -17,7 +18,7 @@
   }
   var TYPES = ['HERO', 'ALLY', 'VILLAIN', 'EQUIPMENT', 'CONDITION', 'LOCATION', 'MANEUVER'];
   var PICK = E.PICKS; // from engine.js: {tag:1} = also choose a tag, {self:1} = may pick itself, {types} = allowed targets
-  var st = { hand: [], tab: 'HERO', open: null, gal: false, gw: false, sort: 'alpha', q: '', pad: '', lang: 'en', snd: false }, undo = null;
+  var st = { hand: [], tab: 'HERO', open: null, gal: false, gw: false, sort: 'alpha', q: '', pad: '', lang: 'en', snd: false, md: 0, he: false }, undo = null;
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -41,17 +42,20 @@
       if (s && s.hand) st.hand = s.hand.filter(function (h) { return db.cards[h.id]; });
       st.gal = !!(s && s.gal); st.gw = !!(s && s.gw); st.sort = (s && s.sort === 'base') ? 'base' : 'alpha';
       st.pad = (s && typeof s.pad === 'string') ? s.pad : '';
+      st.md = (s && +s.md > 0) ? Math.floor(+s.md) : 0; st.he = !!(s && s.he);
       st.snd = !!(s && s.snd); st.lang = (s && s.lang) || 'en';
     } catch (e) {}
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ hand: st.hand, gal: st.gal, gw: st.gw, sort: st.sort, pad: st.pad, snd: st.snd, lang: st.lang })); } catch (e) {} }
-  function ev() { return E.evaluate(db, { hand: st.hand, galactus: st.gal, galWin: st.gal && st.gw }); }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ hand: st.hand, gal: st.gal, gw: st.gw, md: st.md, he: st.he, sort: st.sort, pad: st.pad, snd: st.snd, lang: st.lang })); } catch (e) {} }
+  function ev() { return E.evaluate(db, { hand: st.hand, galactus: st.gal, galWin: st.gal && st.gw, opp: st.md, heOk: st.he }); }
   function idx(id) { for (var i = 0; i < st.hand.length; i++) if (st.hand[i].id === id) return i; return -1; }
 
   function srcTxt(a) { // 'Human Torch, Groot x2, Research Lab (Magic)': which cards give the count (x2 = card has 2 such icons)
     return (a || []).map(function (s) { return esc(s.name) + (s.n > 1 ? ' x' + s.n : '') + (s.magic ? ' (' + esc(L.via || 'Magic') + (s.magic > 1 ? ' x' + s.magic : '') + ')' : ''); }).join(', ');
   }
   function part(p) {
+    if (p.s === 'moonopp') return esc(fill(L.moonOppPart || "Opponents' Intel/Guardian icons (counter): {count} x +3", { count: p.count })) + ' = <b>' + sg(p.v) + '</b>';
+    if (p.s === 'highevo') return esc(p.ok ? (L.heYes || 'Condition fulfilled (6+ card types in discard)') : (L.heNo || 'Condition not fulfilled (-20)')) + ' = <b>' + sg(p.v) + '</b>';
     var m = { n: sg(p.n), count: p.count, tag: p.tag ? tagL(p.tag) : '', a: p.a ? tagL(p.a) : '', b: p.b ? tagL(p.b) : '',
               type: p.type ? (L.types[p.type] || p.type) : '', of: p.of, s: p.s };
     var s = '';
@@ -64,7 +68,7 @@
   function pickForm(h, i) {
     var o = '<div><label>' + esc(L.target) + ' <select data-pick="target" data-i="' + i + '"><option value="">' + esc(L.none) + '</option>';
     st.hand.forEach(function (x) {
-      if ((PICK[h.id].self || x.id !== h.id) && (!PICK[h.id].types || PICK[h.id].types.indexOf(db.cards[x.id].type) >= 0)) o += '<option value="' + x.id + '"' + (h.pick && h.pick.target === x.id ? ' selected' : '') + '>' + esc(db.cards[x.id].name) + '</option>';
+      if ((PICK[h.id].self || x.id !== h.id) && (!PICK[h.id].types || PICK[h.id].types.indexOf(curType[x.id] || db.cards[x.id].type) >= 0)) o += '<option value="' + x.id + '"' + (h.pick && h.pick.target === x.id ? ' selected' : '') + '>' + esc(db.cards[x.id].name) + '</option>';
     });
     o += '</select></label>';
     if (PICK[h.id] && PICK[h.id].tag && h.pick && h.pick.target && db.cards[h.pick.target]) {
@@ -78,6 +82,7 @@
     }
     return o + '</div>';
   }
+  var curType = {}; // card id -> type of the face currently shown (engine rows)
   var mgSlots = {}; // uid -> magic slots from the engine (set in render)
   function magicForm(r) { // one select per Magic icon: the player chooses what it counts as (scoring step 1)
     var s = mgSlots[r.uid]; if (!s || !s.length) return '';
@@ -92,6 +97,11 @@
     });
     return o + '</div>';
   }
+  function extraForm(r) { // Moondragon: manual counter for neighbours' hands. High Evolutionary: 'condition fulfilled' toggle.
+    if (r.id === 'moondragon') return '<div class="det"><div>' + esc(L.moonOppLbl || "Intel + Guardian icons in left/right opponents' hands") + ': <button class="chip" data-act="md" data-id="-1" aria-label="-1">&minus;</button> <b>' + st.md + '</b> <button class="chip" data-act="md" data-id="1" aria-label="+1">+</button></div></div>';
+    if (r.id === 'high-evolutionary') return '<div class="det"><button class="chip' + (st.he ? ' on' : '') + '" data-act="he">' + esc(L.heBtn || 'Condition fulfilled (6+ card types in discard)') + ': ' + (st.he ? 'Yes' : 'No') + '</button></div>';
+    return '';
+  }
   function rowHtml(r, i) {
     var h = st.hand[i], c = db.cards[r.id], open = st.open === r.id, d = '';
     if (open) {
@@ -102,21 +112,22 @@
         r.parts.forEach(function (p) { d += '<div>' + part(p) + '</div>'; });
       }
       if (r.transformed) d += '<div>' + esc(L.transformed) + ': ' + esc(r.name) + '</div>';
-      d += '<div class="txt">' + txt(c) + '</div>';
+      d += '<div class="txt">' + txt(r.transformed && c.flip ? c.flip : c) + '</div>';
       if (h && PICK[r.id] !== undefined) d += pickForm(h, i);
       if (h) d += '<button data-act="rm" data-id="' + r.id + '">' + esc(L.remove) + '</button>';
       d += '</div>';
     }
-    var ty = c.type, rl = esc(L.remove);
+    var ty = r.type, rl = esc(L.remove); // r.type = CURRENT face (a transformed card changes type)
     return '<div class="row t-' + ty + (r.blanked ? ' blank' : '') + (open ? ' open' : '') + '"><div class="rt">' +
       '<button class="x" data-act="rm" data-id="' + r.id + '" aria-label="' + rl + '" title="' + rl + '">&#10005;</button>' +
       '<button class="head" data-act="open" data-id="' + r.id + '">' +
       '<span class="nm">' + esc(r.name) + '<small>' + esc(L.types[ty] || ty) + '</small>' + tagsHtml(r.tags || [], mgSlots[r.uid]) + '</span>' +
-      '<span class="pts' + (r.total < 0 ? ' neg' : '') + '">' + sg(r.total) + '</span></button></div>' + magicForm(r) + d + '</div>';
+      '<span class="pts' + (r.total < 0 ? ' neg' : '') + '">' + sg(r.total) + '</span></button></div>' + magicForm(r) + extraForm(r) + d + '</div>';
   }
 
   function render() {
     var r = ev();
+    curType = {}; r.rows.forEach(function (w) { curType[w.id] = w.type; });
     mgSlots = {}; (r.magic || []).forEach(function (s) { (mgSlots[s.uid] = mgSlots[s.uid] || []).push(s); });
     $('total').textContent = r.total; $('ttl').textContent = L.title.replace(/\s*-\s*Scoring$/, '');
     $('status').textContent = (!st.hand.length) ? '' : (r.valid ? '' : fill(L.invalid, { n: r.rawTotal }));
@@ -127,7 +138,7 @@
     $('undo').textContent = L.undo; $('undo').hidden = !undo;
     var n = '', seen = {};
     if (r.win) n += '<div class="note win">' + esc(L.win) + '</div>';
-    if (st.gal) n += '<div class="note">' + esc(fill(L.galTags, { n: r.galactusTags })) + ' ' + esc(fill(L.galAdj || 'Galactus adjustment in your total: {n}.', { n: sg(r.galAdj) })) + '</div>';
+    if (st.gal) n += '<div class="note">' + esc(fill(L.galTags, { n: r.galactusTags })) + ' ' + esc(fill(L.galAdj || 'Galactus adjustment in your total: {n}.', { n: sg(r.galAdj) })) + ' ' + esc(L.galExtra || 'Galactus is also an extra VILLAIN card in your hand (last row): he counts for Collector, Battleworld, tags and Gorr.') + '</div>';
     (r.warnings || []).forEach(function (w) {
       var key = w.k + w.id; if (seen[key]) return; seen[key] = 1;
       n += '<div class="note">' + esc(fill((L.warn && L.warn[w.k]) || ('{name}: ' + w.k), { name: db.cards[w.id].name })) + '</div>';
@@ -165,7 +176,7 @@
     $('list').innerHTML = list;
     $('q').placeholder = L.search;
     $('padh').textContent = L.pad; $('padadd').textContent = L.padAdd; $('padclr').textContent = L.padClear;
-    $('foot').textContent = L.footer;
+    $('foot').textContent = L.footer + ' v' + VER;
     $('snd').textContent = st.snd ? L.soundOn : L.soundOff; $('snd').className = 'chip' + (st.snd ? ' on' : '');
     var codes = Object.keys(D.lang), sel = $('lang');
     sel.hidden = codes.length < 2; sel.setAttribute('aria-label', L.language || 'Language');
@@ -183,10 +194,12 @@
     else if (a === 'tab') st.tab = id;
     else if (a === 'gal') st.gal = !st.gal;
     else if (a === 'galwin') st.gw = !st.gw;
+    else if (a === 'md') st.md = Math.max(0, st.md + (+id || 0));
+    else if (a === 'he') st.he = !st.he;
     else if (a === 'sort') st.sort = st.sort === 'base' ? 'alpha' : 'base';
     else if (a === 'snd') { st.snd = !st.snd; beep(660); }
-    else if (a === 'reset') { if (st.hand.length) undo = { hand: st.hand, gal: st.gal, gw: st.gw }; st.hand = []; st.gal = false; st.gw = false; st.open = null; beep(220); }
-    else if (a === 'undo' && undo) { st.hand = undo.hand; st.gal = undo.gal; st.gw = undo.gw; undo = null; }
+    else if (a === 'reset') { if (st.hand.length) undo = { hand: st.hand, gal: st.gal, gw: st.gw, md: st.md, he: st.he }; st.hand = []; st.gal = false; st.gw = false; st.md = 0; st.he = false; st.open = null; beep(220); }
+    else if (a === 'undo' && undo) { st.hand = undo.hand; st.gal = undo.gal; st.gw = undo.gw; st.md = undo.md; st.he = undo.he; undo = null; }
     render();
   });
   document.addEventListener('change', function (e) {

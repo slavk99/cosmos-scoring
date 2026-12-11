@@ -163,8 +163,9 @@
     }
     if (s === 'highevo') {
       var ty = {}; (ctx.discard || []).forEach(function (id) { var d = ctx.db.cards[id]; if (d) ty[d.type] = 1; });
-      n = Object.keys(ty).length; return { v: n >= 6 ? 0 : -20, n: n };
+      n = Object.keys(ty).length; return { v: (ctx.heOk || n >= 6) ? 0 : -20, n: n, ok: !!(ctx.heOk || n >= 6) }; // ctx.heOk = player's 'condition fulfilled' button
     }
+    if (s === 'moonopp') return { v: 3 * ctx.opp, n: ctx.opp }; // Moondragon: +3 per Intel/Guardian icon in neighbours' hands, counted by hand with the counter button
     if (s === 'inbetweener') {
       var hi = 0, lo = 0;
       live(ctx).forEach(function (x) { if (x === c) return; if (x.d.base > c.d.base) hi++; if (x.d.base < c.d.base) lo++; });
@@ -203,13 +204,13 @@
     else if (k === 'eachT') { n = tc(ctx, e.T); p.type = e.T; p.n = e.n; p.count = n; p.v = e.n * n; p.src = srcT(ctx, e.T); }
     else if (k === 'zero') { var z = live(ctx).filter(function (x) { return eBase(ctx, x) === 0; }); n = z.length; p.n = e.n; p.count = n; p.v = e.n * n; p.src = z.map(function (x) { return { id: x.id, name: x.d.name, n: 1, magic: 0 }; }); }
     else if (k === 'pen') { p.n = e.n; p.cond = e.u; p.v = ev(e.u, c, ctx) ? 0 : e.n; }
-    else if (k === 'sp') { var r = special(e, c, ctx); p.s = e.s; p.count = r.n; p.of = r.of; p.v = r.v; }
+    else if (k === 'sp') { var r = special(e, c, ctx); p.s = e.s; p.count = r.n; p.of = r.of; p.ok = r.ok; p.v = r.v; }
     else throw new Error('bad effect ' + k);
     return p;
   }
 
   function runOnce(db, state) {
-    var ctx = { cards: build(db, state), fx: db.fx, db: db, discard: state.discard || [], warn: [], zs: false };
+    var ctx = { cards: build(db, state), fx: db.fx, db: db, discard: state.discard || [], warn: [], zs: false, heOk: !!state.heOk, opp: Math.max(0, +state.opp || 0) };
     alter(ctx); transform(ctx); blank(ctx);
     var rows = [], sum = 0;
     ctx.cards.forEach(function (c) {
@@ -240,7 +241,6 @@
     });
     ctx.cards.forEach(function (c) {
       var sp = PICKS[c.id];
-      if (c.id === 'moondragon') ctx.warn.push({ k: 'adj', id: c.id });
       if (c.id === 'mind-stone') ctx.warn.push({ k: 'mind-stone', id: c.id });
       if (sp && !sp.own && c.id !== 'venom-space-knight') { // Venom warns in transform(); Mantis/Carnage/Annihilus in special()
         var t = c.pick.target ? byId(ctx.cards, c.pick.target, sp.self ? null : c) : null;

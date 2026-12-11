@@ -30,5 +30,6 @@
 {"id":"thanos","name":"Thanos","type":"VILLAIN","base":10,"tags":["boss"],"text":"Instead of taking a normal turn, you may reveal this card and steal a {stone} from another player. That player may immediately take an extra turn. After they do so, activate the {stone} you stole if it has an ability. +10 for each {stone}."},
 {"id":"gorr","name":"Gorr","type":"VILLAIN","base":-7,"tags":[],"text":"+7 for each {cosmic} and for each {asgard}."},
 {"id":"yon-rogg","name":"Yon-Rogg","type":"VILLAIN","base":-5,"tags":["kree"],"text":"+5 for each {strength} and for each {agility}."},
-{"id":"carnage","name":"Carnage","type":"VILLAIN","base":10,"tags":["symbiote"],"text":"+ one number that appears before the words 'for each' on one other VILLAIN."}
+{"id":"carnage","name":"Carnage","type":"VILLAIN","base":10,"tags":["symbiote"],"text":"+ one number that appears before the words 'for each' on one other VILLAIN."},
+{"id":"venom-space-knight","name":"Venom","type":"VILLAIN","base":8,"tags":["symbiote","strength"],"text":"","flip":{"name":"Venom, Space Knight","type":"HERO","base":13,"tags":["symbiote","strength"],"text":"Copy a tag on one ALLY. Transform with one or more ALLY."}}
 ]}
